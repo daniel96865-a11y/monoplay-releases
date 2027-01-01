@@ -12,8 +12,8 @@ android {
         applicationId = "app.monoplay"
         minSdk = 24
         targetSdk = 36
-        versionCode = 8
-        versionName = "1.7"
+        versionCode = 9
+        versionName = "1.8"
         // Hier liegen update.json und die APKs. Nur https.
         buildConfigField("String", "UPDATE_URL", "\"https://raw.githubusercontent.com/daniel96865-a11y/monoplay-releases/main/\"")
     }
