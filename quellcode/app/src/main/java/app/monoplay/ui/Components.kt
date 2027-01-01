@@ -78,6 +78,8 @@ fun Tap(
     onLongClick: (() -> Unit)? = null,
     align: Alignment = Alignment.TopStart,
     onFocus: (() -> Unit)? = null,
+    /** Form des Fokusrahmens, falls sie von [shape] abweicht. */
+    ring: Shape = shape,
     content: @Composable BoxScope.(Boolean) -> Unit,
 ) {
     val ui = LocalUi.current
@@ -91,7 +93,7 @@ fun Tap(
             .then(if (scale == null) Modifier else Modifier.graphicsLayer { scaleX = scale.value; scaleY = scale.value })
             .clip(shape)
             .then(if (focused && bg == Color.Transparent) Modifier.background(ui.colors.raised) else if (bg != Color.Transparent) Modifier.background(bg) else Modifier)
-            .then(if (focused) Modifier.border(2.dp, ui.colors.accent, shape) else Modifier)
+            .then(if (focused) Modifier.border(2.dp, ui.colors.accent, ring) else Modifier)
             .combinedClickable(
                 interactionSource = source,
                 indication = LocalIndication.current,

@@ -86,8 +86,10 @@ private fun SettingRow(
     modifier: Modifier = Modifier, selected: Boolean = false, arrow: Boolean = true, danger: Boolean = false,
     trailing: (@Composable () -> Unit)? = null, onClick: () -> Unit,
 ) {
-    val c = LocalUi.current.colors
-    Tap(onClick, modifier.fillMaxWidth(), RectangleShape, if (selected) c.raised else c.surface) {
+    val ui = LocalUi.current
+    val c = ui.colors
+    // Die Zeile füllt die Karte eckig aus, der Rahmen hat deren Rundung. Sonst schneidet die Karte ihm die Ecken ab.
+    Tap(onClick, modifier.fillMaxWidth(), RectangleShape, if (selected) c.raised else c.surface, ring = ui.shape) {
         Row(
             Modifier.heightIn(min = 58.dp).padding(horizontal = 16.dp, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
