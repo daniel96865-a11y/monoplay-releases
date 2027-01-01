@@ -1,10 +1,18 @@
 {
- "versionCode": 8,
- "versionName": "1.7",
- "file": "Monoplay-1.7.apk",
- "sha256": "698fc1e02585e5e44130e3af802bf0aba647f33a162f929fe8a586e608030fcb",
- "size": 9320024,
+ "versionCode": 9,
+ "versionName": "1.8",
+ "file": "Monoplay-1.8.apk",
+ "sha256": "974e394362e44710553fa873458d535eb1f1a2a01136034403e56695c699bdfc",
+ "size": 9277983,
  "changes": [
+  {
+   "code": 9,
+   "name": "1.8",
+   "notes": [
+    "Fernseher: Der Rahmen um den gewählten Eintrag ist in den Einstellungen jetzt sauber geschlossen.",
+    "Fernseher: Das Einstellungsmenü merkt sich, bei welchem Eintrag du zuletzt warst."
+   ]
+  },
   {
    "code": 8,
    "name": "1.7",
