@@ -1,10 +1,18 @@
 {
- "versionCode": 9,
- "versionName": "1.8",
- "file": "Monoplay-1.8.apk",
- "sha256": "974e394362e44710553fa873458d535eb1f1a2a01136034403e56695c699bdfc",
- "size": 9277983,
+ "versionCode": 10,
+ "versionName": "1.9",
+ "file": "Monoplay-1.9.apk",
+ "sha256": "26f676f8bcfe3c1616cc1775a512982f0a9b3d14e4904c1931b0446d095dde40",
+ "size": 9294367,
  "changes": [
+  {
+   "code": 10,
+   "name": "1.9",
+   "notes": [
+    "Kann dein Gerät das Bild einer Dolby-Vision-Fassung („DV“) nicht zeigen, läuft automatisch eine andere Fassung desselben Films oder derselben Folge.",
+    "Gibt es keine andere Fassung, erklärt eine Meldung den Grund, statt nur Ton zu schwarzem Bild abzuspielen."
+   ]
+  },
   {
    "code": 9,
    "name": "1.8",

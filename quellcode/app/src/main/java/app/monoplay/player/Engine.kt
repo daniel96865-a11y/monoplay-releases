@@ -156,6 +156,14 @@ fun trackOptions(player: Player, tracks: Tracks, type: Int): List<TrackOption> {
     return out
 }
 
+/** Kennung der Dolby-Vision-Spur, wenn das Gerät keine der Bildspuren abspielen kann, sonst null. */
+fun missingDolbyVision(t: Tracks): String? {
+    val video = t.groups.filter { it.type == C.TRACK_TYPE_VIDEO }
+    // Was das Gerät nur vielleicht überfordert, versucht der Player trotzdem. Das zählt hier nicht als fehlend.
+    if (video.any { it.isSupported(true) }) return null
+    return video.map { it.getTrackFormat(0) }.firstOrNull { it.sampleMimeType == MimeTypes.VIDEO_DOLBY_VISION }?.let { it.codecs.orEmpty() }
+}
+
 private fun label(f: Format, type: Int, n: Int): String {
     if (type == C.TRACK_TYPE_VIDEO) return buildString {
         append(if (f.height > 0) "${f.height}p" else "Spur $n")
