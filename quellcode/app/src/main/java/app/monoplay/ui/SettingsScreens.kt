@@ -7,6 +7,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -21,6 +22,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -175,7 +177,8 @@ fun SettingsScreen(vm: AppViewModel, page: String) {
     CompositionLocalProvider(LocalColorIcons provides p.colorIcons) {
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
             if (ui.wide && page.isEmpty()) Row(Modifier.fillMaxSize()) {
-                Box(Modifier.width(370.dp).fillMaxHeight()) { MainMenu(vm, vm.settingsPage) { vm.settingsPage = it } }
+                // Von rechts zurück geht es auf den zuletzt gewählten Bereich, nicht auf den, der gerade auf gleicher Höhe steht.
+                Box(Modifier.width(370.dp).fillMaxHeight().focusRestorer().focusGroup()) { MainMenu(vm, vm.settingsPage) { vm.settingsPage = it } }
                 Box(Modifier.weight(1f).fillMaxHeight()) {
                     CompositionLocalProvider(LocalEmbedded provides true) { key(vm.settingsPage) { SettingsPage(vm, vm.settingsPage) } }
                 }
