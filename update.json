@@ -1,10 +1,20 @@
 {
- "versionCode": 10,
- "versionName": "1.9",
- "file": "Monoplay-1.9.apk",
- "sha256": "26f676f8bcfe3c1616cc1775a512982f0a9b3d14e4904c1931b0446d095dde40",
+ "versionCode": 11,
+ "versionName": "1.10",
+ "file": "Monoplay-1.10.apk",
+ "sha256": "bfa0370a89345c68c6764fc1ff31c8f5c8d1a0ef34dc1f408174a6240b8ed4a4",
  "size": 9294367,
  "changes": [
+  {
+   "code": 11,
+   "name": "1.10",
+   "notes": [
+    "Filme und Folgen in Dolby Vision („DV“) zeigen jetzt auch auf vielen Geräten ein Bild, die das Format selbst nicht beherrschen.",
+    "Klappt das auf einem Gerät nicht, läuft wie bisher automatisch eine andere Fassung.",
+    "Neuer Startbildschirm: Auf dem Fernseher passt alles ohne Scrollen auf den Bildschirm, Name und EPG-Link sind eingeklappt.",
+    "Inhalte ab 18 sind von Anfang an sichtbar. Wer den Schalter selbst gestellt oder eine PIN eingerichtet hat, behält seine Einstellung."
+   ]
+  },
   {
    "code": 10,
    "name": "1.9",
