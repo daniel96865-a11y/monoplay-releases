@@ -42,6 +42,12 @@ enum class SubtitleStyle(val label: String) { OUTLINE("Weiß mit Kontur"), BOX("
 class Prefs(context: Context) {
     private val sp: SharedPreferences = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
 
+    init {
+        // Inhalte ab 18 sind von Anfang an sichtbar. Wer beim Update schon eine PIN hat, behält den bisherigen Schutz.
+        // Wird einmal festgeschrieben, damit eine später gesetzte PIN nichts von selbst ausblendet.
+        if (!sp.contains("hideAdult")) sp.edit().putBoolean("hideAdult", !sp.getString("pin", "").isNullOrEmpty()).apply()
+    }
+
     // Aussehen
     var theme by enum("theme", AppTheme.BLACK)
     var accent by enum("accent", Accent.NEUTRAL)
@@ -107,7 +113,7 @@ class Prefs(context: Context) {
 
     // Playlist und Schutz
     var playlistRefreshHours by int("playlistRefreshHours", 24)
-    var hideAdult by bool("hideAdult", true)
+    var hideAdult by bool("hideAdult", false)
     var autoUpdate by bool("autoUpdate", true)
     var lastUpdateCheck by string("lastUpdateCheck", "")
     /** Zuletzt gestartete Fassung, um nach einem Update die Neuigkeiten zu zeigen. */
