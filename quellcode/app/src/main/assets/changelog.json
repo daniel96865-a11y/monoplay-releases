@@ -1,5 +1,13 @@
 [
  {
+  "code": 10,
+  "name": "1.9",
+  "notes": [
+   "Kann dein Gerät das Bild einer Dolby-Vision-Fassung („DV“) nicht zeigen, läuft automatisch eine andere Fassung desselben Films oder derselben Folge.",
+   "Gibt es keine andere Fassung, erklärt eine Meldung den Grund, statt nur Ton zu schwarzem Bild abzuspielen."
+  ]
+ },
+ {
   "code": 9,
   "name": "1.8",
   "notes": [

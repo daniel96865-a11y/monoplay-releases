@@ -68,7 +68,9 @@ sealed interface PlayRequest {
     val index: Int
 
     data class Live(val channels: List<Channel>, override val index: Int) : PlayRequest
-    data class Vod(val items: List<VodItem>, override val index: Int, val fromStart: Boolean = false) : PlayRequest
+    data class Vod(val items: List<VodItem>, override val index: Int, val fromStart: Boolean = false,
+        /** Filme oder Serien, deren Fassung das Gerät nicht zeigen konnte. */
+        val failed: Set<String> = emptySet()) : PlayRequest
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -642,6 +644,38 @@ class AppViewModel(private val app: Application) : AndroidViewModel(app) {
             val e = eps.firstOrNull { it.key == h.key }
             if (e != null) playEpisode(s, eps, e) else play(PlayRequest.Vod(listOf(single), 0))
         }
+    }
+
+    /**
+     * Sucht denselben Film oder dieselbe Folge in einer Fassung ohne Dolby Vision und spielt sie ab.
+     * Liefert false, wenn die Playlist keine hat.
+     */
+    suspend fun playOtherVersion(r: PlayRequest.Vod, item: VodItem): Boolean {
+        val lib = library
+        val isSeries = item.section == Section.SERIES
+        val own: MediaItemInfo = (if (isSeries) lib.seriesByKey[item.seriesKey] else lib.movieByKey[item.key]) ?: return false
+        val failed = r.failed + own.key
+        val ids = categories(item.section).mapTo(HashSet()) { it.id }
+        val found = withContext(Dispatchers.Default) {
+            Versions.others(own, lib.all(item.section)).filter { it.categoryId in ids && it.key !in failed }.take(4)
+        }
+        fun start(next: PlayRequest.Vod, name: String): Boolean {
+            if (player !== r) return true // Inzwischen geschlossen oder etwas anderes gewählt.
+            toast("Dein Gerät kann Dolby Vision nicht zeigen. Es läuft „$name“.")
+            play(next)
+            return true
+        }
+        if (!isSeries) {
+            val m = found.firstOrNull() as? Movie ?: return false
+            return start(PlayRequest.Vod(listOf(VodItem(m.key, Section.MOVIES, m.name, "", m.image, m.source)), 0, r.fromStart, failed), m.name)
+        }
+        val wanted = details(own).getOrNull()?.episodes?.firstOrNull { it.key == item.key } ?: return false
+        for (s in found.filterIsInstance<Series>()) {
+            val eps = details(s).getOrNull()?.episodes.orEmpty()
+            val i = eps.indexOfFirst { it.season == wanted.season && it.number == wanted.number }
+            if (i >= 0) return start(PlayRequest.Vod(eps.map { episodeItem(s, it) }, i, r.fromStart, failed), s.name)
+        }
+        return false
     }
 
     fun canReplay(c: Channel, p: Program): Boolean =

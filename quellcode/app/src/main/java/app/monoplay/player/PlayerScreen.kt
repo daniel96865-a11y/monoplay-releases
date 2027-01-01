@@ -220,6 +220,19 @@ private fun PlayerScreen(vm: AppViewModel, request: PlayRequest) {
         }
     }
 
+    fun otherVersion(codec: String) {
+        player.stop()
+        buffering = true
+        status = "Andere Fassung wird gesucht"
+        retry.job?.cancel()
+        retry.job = scope.launch {
+            if (vm.playOtherVersion(request as PlayRequest.Vod, items!![index])) return@launch
+            status = ""; buffering = false; controls = true
+            failure = "Diese Fassung ist in Dolby Vision, und dein Gerät kann das Bild nicht zeigen. Nimm eine Fassung ohne „DV“ im Namen, falls dein Anbieter eine hat." +
+                if (codec.isEmpty()) "" else "\n($codec)"
+        }
+    }
+
     DisposableEffect(player) {
         val l = object : Player.Listener {
             override fun onPlaybackStateChanged(state: Int) {
@@ -239,6 +252,9 @@ private fun PlayerScreen(vm: AppViewModel, request: PlayRequest) {
             override fun onIsPlayingChanged(isPlaying: Boolean) { playing = isPlaying }
             override fun onTracksChanged(t: Tracks) {
                 tracks = t
+                // Dolby Vision ohne passenden Dekoder ergäbe nur Ton zu schwarzem Bild. Dann lieber eine andere Fassung nehmen.
+                val dv = if (request is PlayRequest.Vod) missingDolbyVision(t) else null
+                if (dv != null) { otherVersion(dv); return }
                 fun unsupported(type: Int) = t.groups.filter { it.type == type }.let { g -> g.isNotEmpty() && g.none { it.isSupported } }
                 val what = if (unsupported(C.TRACK_TYPE_VIDEO)) "Bildformat" else if (unsupported(C.TRACK_TYPE_AUDIO)) "Tonformat" else ""
                 if (what.isNotEmpty() && !retry.warned) { retry.warned = true; vm.toast("Dein Gerät kennt das $what nicht. Unter Optionen kannst du eine andere App nehmen.") }

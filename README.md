@@ -2,7 +2,7 @@
 
 <p align="center"><b>Moderner IPTV-Player für Android-Handy, Tablet und Android TV.</b><br>Schlicht in Schwarz-Weiß, mit bunten Symbolen und vielen Einstellungen.</p>
 
-<p align="center"><a href="https://github.com/daniel96865-a11y/monoplay-releases/raw/main/Monoplay-1.8.apk"><b>⬇️ Version 1.8 herunterladen</b></a> (9 MB, ab Android 7)</p>
+<p align="center"><a href="https://github.com/daniel96865-a11y/monoplay-releases/raw/main/Monoplay-1.9.apk"><b>⬇️ Version 1.9 herunterladen</b></a> (9 MB, ab Android 7)</p>
 
 > Monoplay enthält **keine Sender**, nur ein paar freie Testvideos. Du brauchst eine eigene Playlist, die du nutzen darfst.
 
@@ -32,13 +32,18 @@
 
 ## Installieren
 
-1. [APK herunterladen](https://github.com/daniel96865-a11y/monoplay-releases/raw/main/Monoplay-1.8.apk) und öffnen.
+1. [APK herunterladen](https://github.com/daniel96865-a11y/monoplay-releases/raw/main/Monoplay-1.9.apk) und öffnen.
 2. Erlauben, dass aus dieser Quelle installiert werden darf.
 3. App starten und Playlist eintragen.
 
 Künftige Versionen bietet die App selbst an. Du musst nur noch bestätigen.
 
 ## Was ist neu
+
+### 1.9
+
+- Kann dein Gerät das Bild einer Dolby-Vision-Fassung („DV“) nicht zeigen, läuft automatisch eine andere Fassung desselben Films oder derselben Folge.
+- Gibt es keine andere Fassung, erklärt eine Meldung den Grund, statt nur Ton zu schwarzem Bild abzuspielen.
 
 ### 1.8
 
