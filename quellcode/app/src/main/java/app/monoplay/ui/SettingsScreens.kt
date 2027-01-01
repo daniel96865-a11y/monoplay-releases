@@ -7,6 +7,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -21,6 +22,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -191,29 +197,40 @@ fun SettingsScreen(vm: AppViewModel, page: String) {
 @Composable
 private fun MainMenu(vm: AppViewModel, selected: String, onOpen: (String) -> Unit) {
     val p = vm.prefs
+    // Der Eintrag, auf dem die Fernbedienung zuletzt stand.
+    val last = remember { arrayOfNulls<FocusRequester>(1) }
     @Composable
-    fun entry(icon: ImageVector, tint: Tint, title: String, sub: String, id: String, first: Boolean = false) =
-        SettingRow(title, sub, icon = icon, tint = tint, modifier = Modifier.focusFirst(if (selected.isEmpty()) first else id == selected), selected = id == selected || (id == "epg" && selected == "epgcheck")) { onOpen(id) }
+    fun entry(icon: ImageVector, tint: Tint, title: String, sub: String, id: String, first: Boolean = false) {
+        val spot = remember { FocusRequester() }
+        SettingRow(
+            title, sub, icon = icon, tint = tint,
+            modifier = Modifier.focusRequester(spot).onFocusChanged { if (it.hasFocus) last[0] = spot }.focusFirst(if (selected.isEmpty()) first else id == selected),
+            selected = id == selected || (id == "epg" && selected == "epgcheck"),
+        ) { onOpen(id) }
+    }
 
-    Page(vm, "main", "Einstellungen") {
-        PlaylistCard(vm)
-        Card("Inhalte") {
-            entry(Icons.Rounded.Dns, Tint.BLUE, "Playlists", vm.current?.name ?: "Noch keine Playlist", "playlists", true)
-            entry(Icons.Rounded.DateRange, Tint.AMBER, "Programmführer", if (p.epgEnabled) vm.epgStatus.ifEmpty { p.epgSource.label } else "Ausgeschaltet", "epg")
-            entry(Icons.Rounded.Lock, Tint.RED, "Kategorien und Jugendschutz", if (p.pin.isEmpty()) "Ausblenden, PIN" else "Mit PIN gesperrt", "protect")
-        }
-        Card("Darstellung") {
-            entry(Icons.Rounded.Palette, Tint.PINK, "Aussehen", "${p.theme.label}, ${p.accent.label}", "look")
-            entry(Icons.Rounded.GridView, Tint.GREEN, "Listen und Start", "Sortierung, Ansicht, Startseite", "lists")
-        }
-        Card("Player") {
-            entry(Icons.Rounded.PlayArrow, Tint.VIOLET, "Bild und Empfang", "Umschalten, Puffer, Verbindung", "playback")
-            entry(Icons.Rounded.TouchApp, Tint.BLUE, "Bedienung", "Gesten, Querformat, Bild im Bild", "controls")
-            entry(Icons.Rounded.Subtitles, Tint.TEAL, "Ton und Untertitel", "${language(p.audioLang).second}, ${p.subtitleSize.label}", "tracks")
-        }
-        Card("App") {
-            entry(Icons.Rounded.SystemUpdate, Tint.GREEN, "Updates", if (vm.update != null) "Version ${vm.update?.name} ist da" else "Version ${BuildConfig.VERSION_NAME}", "update")
-            entry(Icons.Rounded.Storage, Tint.SLATE, "Gespeicherte Daten", "Verlauf, Favoriten, Speicher", "data")
+    // Von rechts zurück geht es dorthin, wo man zuletzt war, nicht zu dem Eintrag auf gleicher Höhe.
+    Box(Modifier.focusProperties { onEnter = { if (requestedFocusDirection == FocusDirection.Left) last[0]?.requestFocus() } }.focusGroup()) {
+        Page(vm, "main", "Einstellungen") {
+            PlaylistCard(vm)
+            Card("Inhalte") {
+                entry(Icons.Rounded.Dns, Tint.BLUE, "Playlists", vm.current?.name ?: "Noch keine Playlist", "playlists", true)
+                entry(Icons.Rounded.DateRange, Tint.AMBER, "Programmführer", if (p.epgEnabled) vm.epgStatus.ifEmpty { p.epgSource.label } else "Ausgeschaltet", "epg")
+                entry(Icons.Rounded.Lock, Tint.RED, "Kategorien und Jugendschutz", if (p.pin.isEmpty()) "Ausblenden, PIN" else "Mit PIN gesperrt", "protect")
+            }
+            Card("Darstellung") {
+                entry(Icons.Rounded.Palette, Tint.PINK, "Aussehen", "${p.theme.label}, ${p.accent.label}", "look")
+                entry(Icons.Rounded.GridView, Tint.GREEN, "Listen und Start", "Sortierung, Ansicht, Startseite", "lists")
+            }
+            Card("Player") {
+                entry(Icons.Rounded.PlayArrow, Tint.VIOLET, "Bild und Empfang", "Umschalten, Puffer, Verbindung", "playback")
+                entry(Icons.Rounded.TouchApp, Tint.BLUE, "Bedienung", "Gesten, Querformat, Bild im Bild", "controls")
+                entry(Icons.Rounded.Subtitles, Tint.TEAL, "Ton und Untertitel", "${language(p.audioLang).second}, ${p.subtitleSize.label}", "tracks")
+            }
+            Card("App") {
+                entry(Icons.Rounded.SystemUpdate, Tint.GREEN, "Updates", if (vm.update != null) "Version ${vm.update?.name} ist da" else "Version ${BuildConfig.VERSION_NAME}", "update")
+                entry(Icons.Rounded.Storage, Tint.SLATE, "Gespeicherte Daten", "Verlauf, Favoriten, Speicher", "data")
+            }
         }
     }
 }
