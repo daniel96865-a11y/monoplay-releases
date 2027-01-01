@@ -79,6 +79,7 @@ class Prefs(context: Context) {
     var resize by enum("resize", Resize.FIT)
     var decoder by enum("decoder", Decoder.AUTO)
     var tunneling by bool("tunneling", false)
+    var matchRate by bool("matchRate", true)
     var liveFormat by enum("liveFormat", LiveFormat.TS)
     var reconnect by bool("reconnect", true)
     var autoNext by bool("autoNext", true)

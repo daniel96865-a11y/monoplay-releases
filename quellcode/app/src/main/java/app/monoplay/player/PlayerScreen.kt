@@ -9,6 +9,8 @@ import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.media.AudioManager
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.view.ViewGroup
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -52,6 +54,7 @@ import androidx.media3.common.C
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.Tracks
+import androidx.media3.exoplayer.video.VideoFrameMetadataListener
 import androidx.media3.ui.PlayerView
 import app.monoplay.*
 import app.monoplay.data.*
@@ -271,6 +274,21 @@ private fun PlayerScreen(vm: AppViewModel, request: PlayRequest) {
             engine.release()
         }
     }
+
+    // Live-TV bleibt außen vor, sonst würde der Fernseher bei jedem Umschalten kurz schwarz.
+    val screen = remember { ScreenRate(ctx.activity()) }
+    val meter = remember(index) { RateMeter() }
+    var fps by remember(index) { mutableFloatStateOf(0f) }
+    DisposableEffect(player, index) {
+        val main = Handler(Looper.getMainLooper())
+        val l = VideoFrameMetadataListener { timeUs, _, _, _ ->
+            val r = meter.add(timeUs)
+            if (r > 0f) main.post { fps = r; if (!live && prefs.matchRate) screen.match(r) }
+        }
+        player.setVideoFrameMetadataListener(l)
+        onDispose { player.clearVideoFrameMetadataListener(l); main.removeCallbacksAndMessages(null) }
+    }
+    DisposableEffect(screen) { onDispose { screen.reset() } }
 
     LaunchedEffect(index) {
         retry.job?.cancel()
@@ -521,6 +539,12 @@ private fun PlayerScreen(vm: AppViewModel, request: PlayRequest) {
         }
         player.videoFormat?.let { f ->
             Txt(listOf("${f.width} × ${f.height}", f.sampleMimeType.orEmpty().removePrefix("video/"), engine.dolbyNote).filter { it.isNotEmpty() }.joinToString(), Type.small, ui.colors.dim, Modifier.padding(12.dp))
+            val lost = player.videoDecoderCounters?.apply { ensureUpdated() }?.droppedBufferCount ?: 0
+            Txt(
+                listOf(if (fps > 0f) "%.2f Bilder/s".format(fps) else "", "Bildschirm %.2f Hz".format(screen.hz), "$lost Bilder ausgelassen")
+                    .filter { it.isNotEmpty() }.joinToString(),
+                Type.small, ui.colors.dim, Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
+            )
         }
     }
 }
