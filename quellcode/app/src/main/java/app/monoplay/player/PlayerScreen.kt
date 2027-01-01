@@ -199,10 +199,25 @@ private fun PlayerScreen(vm: AppViewModel, request: PlayRequest) {
         retry.job = scope.launch { if (wait > 0) { player.stop(); delay(wait) }; load(0) }
     }
 
+    fun otherVersion(codec: String) {
+        player.stop()
+        buffering = true
+        status = "Andere Fassung wird gesucht"
+        retry.job?.cancel()
+        retry.job = scope.launch {
+            if (vm.playOtherVersion(request as PlayRequest.Vod, items!![index])) return@launch
+            status = ""; buffering = false; controls = true
+            failure = "Diese Fassung ist in Dolby Vision, und dein Gerät kann das Bild nicht zeigen. Nimm eine Fassung ohne „DV“ im Namen, falls dein Anbieter eine hat." +
+                if (codec.isEmpty()) "" else "\n($codec)"
+        }
+    }
+
     fun onError(e: PlaybackException) {
         if (e.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) { player.seekToDefaultPosition(); player.prepare(); return }
         val at = player.currentPosition
         if (live) { recover(false, explain(e)); return }
+        // Scheitert die eigene Umrechnung von Dolby Vision, bleibt noch eine andere Fassung.
+        if (engine.dolbyNote.isNotEmpty() && e.errorCode in 4000..4999) { otherVersion(engine.dolbyNote); return }
         // Rückblick: Server kennen unterschiedliche Adressen dafür.
         if (!retry.ready && retry.step < items!![index].otherUrls.size) {
             retry.step++
@@ -217,19 +232,6 @@ private fun PlayerScreen(vm: AppViewModel, request: PlayRequest) {
             retry.job = scope.launch { delay((1000L shl retry.tries).coerceAtMost(12_000)); load(at) }
         } else {
             status = ""; buffering = false; failure = explain(e); controls = true
-        }
-    }
-
-    fun otherVersion(codec: String) {
-        player.stop()
-        buffering = true
-        status = "Andere Fassung wird gesucht"
-        retry.job?.cancel()
-        retry.job = scope.launch {
-            if (vm.playOtherVersion(request as PlayRequest.Vod, items!![index])) return@launch
-            status = ""; buffering = false; controls = true
-            failure = "Diese Fassung ist in Dolby Vision, und dein Gerät kann das Bild nicht zeigen. Nimm eine Fassung ohne „DV“ im Namen, falls dein Anbieter eine hat." +
-                if (codec.isEmpty()) "" else "\n($codec)"
         }
     }
 
@@ -518,7 +520,7 @@ private fun PlayerScreen(vm: AppViewModel, request: PlayRequest) {
             vm.sleepUntil = if (next == 0L) 0L else System.currentTimeMillis() + next * 60_000 - 1000
         }
         player.videoFormat?.let { f ->
-            Txt("${f.width} × ${f.height}, ${f.sampleMimeType.orEmpty().removePrefix("video/")}", Type.small, ui.colors.dim, Modifier.padding(12.dp))
+            Txt(listOf("${f.width} × ${f.height}", f.sampleMimeType.orEmpty().removePrefix("video/"), engine.dolbyNote).filter { it.isNotEmpty() }.joinToString(), Type.small, ui.colors.dim, Modifier.padding(12.dp))
         }
     }
 }
