@@ -1,5 +1,15 @@
 [
  {
+  "code": 11,
+  "name": "1.10",
+  "notes": [
+   "Filme und Folgen in Dolby Vision („DV“) zeigen jetzt auch auf vielen Geräten ein Bild, die das Format selbst nicht beherrschen.",
+   "Klappt das auf einem Gerät nicht, läuft wie bisher automatisch eine andere Fassung.",
+   "Neuer Startbildschirm: Auf dem Fernseher passt alles ohne Scrollen auf den Bildschirm, Name und EPG-Link sind eingeklappt.",
+   "Inhalte ab 18 sind von Anfang an sichtbar. Wer den Schalter selbst gestellt oder eine PIN eingerichtet hat, behält seine Einstellung."
+  ]
+ },
+ {
   "code": 10,
   "name": "1.9",
   "notes": [
