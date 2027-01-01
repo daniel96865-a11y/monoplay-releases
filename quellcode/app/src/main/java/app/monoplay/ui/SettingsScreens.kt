@@ -722,6 +722,8 @@ fun EditPlaylistScreen(vm: AppViewModel, playlistId: String, welcome: Boolean) {
     var user by rememberSaveable { mutableStateOf(old?.user.orEmpty()) }
     var pass by rememberSaveable { mutableStateOf(old?.pass.orEmpty()) }
     var epg by rememberSaveable { mutableStateOf(old?.epgUrl.orEmpty()) }
+    // Beim Bearbeiten sind Name und EPG-Link gleich zu sehen.
+    var more by rememberSaveable { mutableStateOf(old != null) }
     var file by remember { mutableStateOf<Uri?>(null) }
     var busy by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf<String?>(null) }
@@ -749,40 +751,41 @@ fun EditPlaylistScreen(vm: AppViewModel, playlistId: String, welcome: Boolean) {
         vm.savePlaylist(p, file.takeIf { type == PlaylistType.M3U_FILE }) { busy = false; problem = it }
     }
 
-    Column(
+    val form: @Composable ColumnScope.() -> Unit = {
+        TypePicker(type) { type = it }
+        // Ohne aufgeklappte Zusatzangaben ist das letzte Pflichtfeld auch das letzte auf der Tastatur.
+        val last = if (more) ImeAction.Next else ImeAction.Done
+        when (type) {
+            PlaylistType.XTREAM -> {
+                Field(url, "Server, z. B. http://server.tv:8080", type = KeyboardType.Uri) { url = it }
+                Field(user, "Benutzername") { user = it }
+                Field(pass, "Passwort", password = true, type = KeyboardType.Password, action = last, onDone = ::save) { pass = it }
+            }
+            PlaylistType.M3U_URL -> Field(url, "Link zur Playlist", type = KeyboardType.Uri, action = last, onDone = ::save) { url = it }
+            PlaylistType.M3U_FILE -> Btn(if (file == null) "Datei auswählen" else "Datei ausgewählt", Modifier.fillMaxWidth(), icon = Icons.Rounded.FolderOpen) {
+                try { picker.launch(arrayOf("*/*")) } catch (e: ActivityNotFoundException) { problem = "Dieses Gerät hat keine Dateiauswahl. Nutze stattdessen einen Link." }
+            }
+        }
+        MoreToggle(more) { more = !more }
+        if (more) {
+            Field(name, "Name (frei wählbar)") { name = it }
+            Field(epg, "EPG-Link (optional)", type = KeyboardType.Uri, action = ImeAction.Done, onDone = ::save) { epg = it }
+        }
+        if (welcome && ui.wide) Spacer(Modifier.weight(1f))
+        problem?.let { Txt(it, Type.item, if (c.light) Color(0xFFB3261E) else Color(0xFFFF8A80)) }
+        if (busy) vm.playlistWork?.let { BigProgress(it, Modifier.fillMaxWidth().padding(vertical = 10.dp)) } ?: Spinner("Playlist wird geprüft", Modifier.fillMaxWidth().padding(10.dp))
+        else {
+            Btn(if (old == null) "Playlist hinzufügen" else "Speichern", Modifier.fillMaxWidth(), primary = true, onClick = ::save)
+            if (welcome) Btn("Erst mit Testvideos ausprobieren", Modifier.fillMaxWidth()) { busy = true; vm.addDemo { busy = false; problem = it } }
+        }
+    }
+
+    if (welcome) WelcomeLayout(form)
+    else Column(
         Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).verticalScroll(rememberScrollState()).imePadding(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        if (!welcome) Header(if (old == null) "Playlist hinzufügen" else "Playlist bearbeiten", { vm.back() })
-        Column(Modifier.widthIn(max = 560.dp).padding(horizontal = ui.edge).padding(bottom = 50.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (welcome) {
-                Txt("Monoplay", Type.display, modifier = Modifier.padding(top = if (ui.wide) 30.dp else 64.dp))
-                Txt("Füge deine Playlist hinzu. Sender, Filme und Serien werden genau so sortiert, wie dein Anbieter sie aufteilt.", color = c.dim)
-            }
-            Row(Modifier.padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Chip("Xtream", type == PlaylistType.XTREAM, Modifier.focusFirst()) { type = PlaylistType.XTREAM }
-                Chip("M3U-Link", type == PlaylistType.M3U_URL) { type = PlaylistType.M3U_URL }
-                Chip("M3U-Datei", type == PlaylistType.M3U_FILE) { type = PlaylistType.M3U_FILE }
-            }
-            Field(name, "Name (frei wählbar)") { name = it }
-            when (type) {
-                PlaylistType.XTREAM -> {
-                    Field(url, "Server, z. B. http://server.tv:8080", type = KeyboardType.Uri) { url = it }
-                    Field(user, "Benutzername") { user = it }
-                    Field(pass, "Passwort", password = true, type = KeyboardType.Password) { pass = it }
-                }
-                PlaylistType.M3U_URL -> Field(url, "Link zur Playlist", type = KeyboardType.Uri) { url = it }
-                PlaylistType.M3U_FILE -> Btn(if (file == null) "Datei auswählen" else "Datei ausgewählt", icon = Icons.Rounded.FolderOpen) {
-                    try { picker.launch(arrayOf("*/*")) } catch (e: ActivityNotFoundException) { problem = "Dieses Gerät hat keine Dateiauswahl. Nutze stattdessen einen Link." }
-                }
-            }
-            Field(epg, "EPG-Link (optional)", type = KeyboardType.Uri, action = ImeAction.Done, onDone = ::save) { epg = it }
-            problem?.let { Txt(it, Type.item, if (c.light) Color(0xFFB3261E) else Color(0xFFFF8A80)) }
-            if (busy) vm.playlistWork?.let { BigProgress(it, Modifier.fillMaxWidth().padding(vertical = 10.dp)) } ?: Spinner("Playlist wird geprüft", Modifier.fillMaxWidth().padding(10.dp))
-            else {
-                Btn(if (old == null) "Playlist hinzufügen" else "Speichern", Modifier.fillMaxWidth(), primary = true, onClick = ::save)
-                if (welcome) Btn("Erst mit Testvideos ausprobieren", Modifier.fillMaxWidth()) { busy = true; vm.addDemo { busy = false; problem = it } }
-            }
-        }
+        Header(if (old == null) "Playlist hinzufügen" else "Playlist bearbeiten", { vm.back() })
+        Column(Modifier.widthIn(max = 560.dp).padding(horizontal = ui.edge).padding(bottom = 50.dp), verticalArrangement = Arrangement.spacedBy(12.dp), content = form)
     }
 }
