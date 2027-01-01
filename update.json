@@ -1,0 +1,51 @@
+{
+ "versionCode": 8,
+ "versionName": "1.7",
+ "file": "Monoplay-1.7.apk",
+ "sha256": "698fc1e02585e5e44130e3af802bf0aba647f33a162f929fe8a586e608030fcb",
+ "size": 9320024,
+ "changes": [
+  {
+   "code": 8,
+   "name": "1.7",
+   "notes": [
+    "Rückblick-Knopf direkt im Player, mit Auswahl nach Tagen.",
+    "„Von Anfang an“ für die laufende Sendung.",
+    "Nach einem Rückblick führt Zurück wieder zum laufenden Sender."
+   ]
+  },
+  {
+   "code": 7,
+   "name": "1.6",
+   "notes": [
+    "Updates: Die App meldet sich selbst, wenn es eine neue Version gibt, und zeigt, was neu ist.",
+    "Fortschritt in Prozent beim Aktualisieren von Playlist und Programm.",
+    "Danach siehst du, wie viele Sender, Filme, Serien und Sendungen neu sind.",
+    "Neuer Bereich „Neu hinzugefügt“ in Live-TV, Filmen und Serien.",
+    "Schnellerer Start und flüssigeres Scrollen."
+   ]
+  },
+  {
+   "code": 6,
+   "name": "1.5",
+   "notes": [
+    "Fernseher: Menü und Kategorien klappen weg, sobald du in der Senderliste bist.",
+    "Das Programm erscheint schneller und wird gespeichert."
+   ]
+  },
+  {
+   "code": 5,
+   "name": "1.4",
+   "notes": [
+    "Öffentliches Programm mit Vergleich, Korrektur und Zuordnung von Hand."
+   ]
+  },
+  {
+   "code": 4,
+   "name": "1.3",
+   "notes": [
+    "Übersicht mit Kategorien als Kacheln."
+   ]
+  }
+ ]
+}
