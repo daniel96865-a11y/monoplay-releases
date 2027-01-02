@@ -1,5 +1,14 @@
 [
  {
+  "code": 12,
+  "name": "1.11",
+  "notes": [
+   "Fernseher: Filme und Serien sollen gleichmäßiger laufen. Die App stellt den Bildschirm dafür auf einen passenden Bildtakt um, wenn er einen anbietet. Dabei kann das Bild am Anfang kurz schwarz werden.",
+   "Abschalten lässt sich das unter „Bild und Empfang“ mit „Bildtakt anpassen“.",
+   "Die drei Punkte im Player zeigen jetzt Bildrate, Bildschirmtakt und ausgelassene Bilder."
+  ]
+ },
+ {
   "code": 11,
   "name": "1.10",
   "notes": [

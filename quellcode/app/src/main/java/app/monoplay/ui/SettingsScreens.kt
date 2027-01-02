@@ -301,6 +301,7 @@ private fun SettingsPage(vm: AppViewModel, page: String) {
                 Choice("Bildformat", Resize.entries, p.resize, { it.label }) { p.resize = it }
                 Choice("Dekoder", Decoder.entries, p.decoder, { it.label }, "Software hilft, wenn das Bild schwarz bleibt.") { p.decoder = it }
                 Toggle("Tunneling", "Kann 4K auf manchen Fernsehern flüssiger machen.", p.tunneling) { p.tunneling = it }
+                Toggle("Bildtakt anpassen", "Filme und Serien laufen gleichmäßiger. Der Fernseher kann beim Start kurz schwarz werden.", p.matchRate) { p.matchRate = it }
             }
         }
         "controls" -> Page(vm, page, "Bedienung") {
