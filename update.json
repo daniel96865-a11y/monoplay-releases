@@ -1,10 +1,19 @@
 {
- "versionCode": 11,
- "versionName": "1.10",
- "file": "Monoplay-1.10.apk",
- "sha256": "bfa0370a89345c68c6764fc1ff31c8f5c8d1a0ef34dc1f408174a6240b8ed4a4",
- "size": 9294367,
+ "versionCode": 12,
+ "versionName": "1.11",
+ "file": "Monoplay-1.11.apk",
+ "sha256": "5b20be61ad4444f19a0ddf66702bb0543ad73d6a33fe423dcdcd5400b27b5e31",
+ "size": 9310751,
  "changes": [
+  {
+   "code": 12,
+   "name": "1.11",
+   "notes": [
+    "Fernseher: Filme und Serien sollen gleichmäßiger laufen. Die App stellt den Bildschirm dafür auf einen passenden Bildtakt um, wenn er einen anbietet. Dabei kann das Bild am Anfang kurz schwarz werden.",
+    "Abschalten lässt sich das unter „Bild und Empfang“ mit „Bildtakt anpassen“.",
+    "Die drei Punkte im Player zeigen jetzt Bildrate, Bildschirmtakt und ausgelassene Bilder."
+   ]
+  },
   {
    "code": 11,
    "name": "1.10",

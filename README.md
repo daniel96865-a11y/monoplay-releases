@@ -2,7 +2,7 @@
 
 <p align="center"><b>Moderner IPTV-Player für Android-Handy, Tablet und Android TV.</b><br>Schlicht in Schwarz-Weiß, mit bunten Symbolen und vielen Einstellungen.</p>
 
-<p align="center"><a href="https://github.com/daniel96865-a11y/monoplay-releases/raw/main/Monoplay-1.10.apk"><b>⬇️ Version 1.10 herunterladen</b></a> (9 MB, ab Android 7)</p>
+<p align="center"><a href="https://github.com/daniel96865-a11y/monoplay-releases/raw/main/Monoplay-1.11.apk"><b>⬇️ Version 1.11 herunterladen</b></a> (9 MB, ab Android 7)</p>
 
 > Monoplay enthält **keine Sender**, nur ein paar freie Testvideos. Du brauchst eine eigene Playlist, die du nutzen darfst.
 
@@ -32,13 +32,19 @@
 
 ## Installieren
 
-1. [APK herunterladen](https://github.com/daniel96865-a11y/monoplay-releases/raw/main/Monoplay-1.10.apk) und öffnen.
+1. [APK herunterladen](https://github.com/daniel96865-a11y/monoplay-releases/raw/main/Monoplay-1.11.apk) und öffnen.
 2. Erlauben, dass aus dieser Quelle installiert werden darf.
 3. App starten und Playlist eintragen.
 
 Künftige Versionen bietet die App selbst an. Du musst nur noch bestätigen.
 
 ## Was ist neu
+
+### 1.11
+
+- Fernseher: Filme und Serien sollen gleichmäßiger laufen. Die App stellt den Bildschirm dafür auf einen passenden Bildtakt um, wenn er einen anbietet. Dabei kann das Bild am Anfang kurz schwarz werden.
+- Abschalten lässt sich das unter „Bild und Empfang“ mit „Bildtakt anpassen“.
+- Die drei Punkte im Player zeigen jetzt Bildrate, Bildschirmtakt und ausgelassene Bilder.
 
 ### 1.10
 
